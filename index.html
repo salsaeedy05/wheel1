@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>عجلة الحظ الجميلة</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      margin: 40px auto;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #333;
+      transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .segment {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      text-align: right;
+      padding-right: 10px;
+      box-sizing: border-box;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    #spinBtn {
+      margin-top: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff7f50, #ff6347);
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+
+    #spinBtn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎡 عجلة الحظ الجميلة</h2>
+
+<div class="wheel-container">
+  <div class="wheel" id="wheel"></div>
+  <div style="position:absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size:24px;">⬇️</div>
+</div>
+
+<button id="spinBtn">لف العجلة</button>
+<p id="result"></p>
+
+<script>
+  const prizes = [
+    {text: "🎁 خصم 10%", color: "#FF5733"},
+    {text: "🎉 خصم 20%", color: "#33C1FF"},
+    {text: "💰 قسيمة شراء", color: "#33FF57"},
+    {text: "😢 لا يوجد جائزة", color: "#FF33A8"},
+    {text: "🎁 هدية مجانية", color: "#FFC733"},
+    {text: "✨ جائزة مفاجأة", color: "#8e44ad"},
+    {text: "🎯 نقطة مضاعفة", color: "#e67e22"},
+    {text: "💎 جائزة قيمة", color: "#2ecc71"}
+  ];
+
+  const wheel = document.getElementById('wheel');
+  const segmentAngle = 360 / prizes.length;
+
+  // إنشاء الأقسام الملونة
+  prizes.forEach((prize, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'segment';
+    seg.style.backgroundColor = prize.color;
+    seg.style.transform = `rotate(${i * segmentAngle}deg) skewY(-${90 - segmentAngle}deg)`;
+    seg.innerText = prize.text;
+    wheel.appendChild(seg);
+  });
+
+  const hasSpun = localStorage.getItem("hasSpun");
+
+  if (hasSpun) {
+    document.getElementById("spinBtn").disabled = true;
+    document.getElementById("result").innerText =
+      "❌ لقد قمتِ باللف مسبقًا\nجائزتك: " + hasSpun;
+  }
+
+  document.getElementById("spinBtn").onclick = function () {
+    if (localStorage.getItem("hasSpun")) return;
+
+    const prizeIndex = Math.floor(Math.random() * prizes.length);
+    const rotation = 360 * 5 + prizeIndex * segmentAngle + segmentAngle / 2;
+    wheel.style.transform = `rotate(${rotation}deg)`;
+
+    setTimeout(() => {
+      const prize = prizes[prizeIndex].text;
+      document.getElementById("result").innerText =
+        "🎉 مبروك! جائزتك: " + prize;
+      localStorage.setItem("hasSpun", prize);
+      document.getElementById("spinBtn").disabled = true;
+    }, 4000);
+  };
+</script>
+
+</body>
+</html>
